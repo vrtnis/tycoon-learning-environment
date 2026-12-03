@@ -1,10 +1,13 @@
 import { Banknote, BarChart3, GitBranch, Github, LineChart, Mountain, Network, Route, Table2 } from "lucide-react";
-import { BENCHMARK_MODELS, TASKS, TRAJECTORY_NOTES, formatMoney, type BenchmarkModel, type TaskScores } from "../benchmark/data";
+import { BENCHMARK_MODELS, BENCHMARK_SOURCE, TASKS, TRAJECTORY_NOTES, formatMoney, type BenchmarkModel, type TaskScores } from "../benchmark/data";
 import tycoonReplayImage from "../../assets/tycoonLE.png";
 
 const DISCORD_URL = "https://discord.gg/GPwEgANZKX";
 const TYCOON_LE_GITHUB_URL = "https://github.com/vrtnis/tycoon-learning-environment";
 const TOP_LINE_MODELS = BENCHMARK_MODELS.slice(0, 12);
+const IS_OPENROUTER = BENCHMARK_SOURCE === "openrouter-results";
+const SOURCE_LABEL = IS_OPENROUTER ? "OpenRouter plan evaluation"
+  : BENCHMARK_SOURCE === "baseline-results" ? "Bundled baseline" : BENCHMARK_SOURCE;
 const PROVIDER_COLORS: Record<BenchmarkModel["provider"], string> = {
   Anthropic: "#8a6f51",
   OpenAI: "#334155",
@@ -59,8 +62,8 @@ export function BenchmarkPage(): JSX.Element {
           </div>
           <p>
             Agent benchmark on transport economy planning tasks, built on the{" "}
-            <a href={TYCOON_LE_GITHUB_URL}>Tycoon Learning Environment</a>. Models operate a logistics company, build
-            routes, finance expansion, move cargo, and optimize delayed returns across generated worlds. The suite is
+            <a href={TYCOON_LE_GITHUB_URL}>Tycoon Learning Environment</a>. Tasks ask models how to build routes,
+            finance expansion, move cargo, and plan for delayed returns. The suite is
             inspired by OpenTTD-style transport networks, Factorio Learning Environment production planning, and
             RuneBench-style benchmark reporting.
           </p>
@@ -87,7 +90,7 @@ export function BenchmarkPage(): JSX.Element {
 
       <section className="bench-section bench-method">
         <div>
-          <h2>Observation Space</h2>
+          <h2>Simulator observation space</h2>
           <p>
             Agents choose from a fixed candidate table each step: route builds, vehicles, financing, repayments, and wait
             actions. The observation includes map terrain, industry nodes, cargo flow, company finances, route economics,
@@ -106,10 +109,13 @@ export function BenchmarkPage(): JSX.Element {
       </section>
 
       <section className="bench-section" id="leaderboard">
+        <p className="bench-kicker">{SOURCE_LABEL}</p>
         <SectionHeader
           icon={<BarChart3 size={18} />}
-          title="Peak Score Velocity"
-          copy="Best score gain over a rolling 5-step decision window, with final score retained as the end-state measure."
+          title="Overall score"
+          copy={IS_OPENROUTER
+            ? "Mean grade across each model’s written plans. The grader checks task keywords and JSON structure."
+            : "Models ranked by the overall score in the report."}
         />
         <LeaderboardChart models={BENCHMARK_MODELS} />
       </section>
@@ -131,13 +137,13 @@ export function BenchmarkPage(): JSX.Element {
 
       <section className="bench-section">
         <div className="bench-tool">
-          <SectionHeader icon={<LineChart size={18} />} title="Best Decision Rate Over Time" copy="Best score gain reached so far across a 30-minute run." />
+          <SectionHeader icon={<LineChart size={18} />} title="Illustrative velocity curves" copy="Each curve is generated from a model profile and its reported velocity. The points are illustrative." />
           <VelocityChart models={TOP_LINE_MODELS} />
         </div>
       </section>
 
       <section className="bench-section">
-        <SectionHeader icon={<LineChart size={18} />} title="Trajectories" copy="Representative planning moments from transport economy runs." />
+        <SectionHeader icon={<LineChart size={18} />} title="Planning notes" copy={IS_OPENROUTER ? "Each note summarizes a written plan. Checkpoint times are illustrative." : "Selected planning notes from the report."} />
         <div className="trajectory-grid">
           {TRAJECTORY_NOTES.map((note) => (
             <article className="trajectory-card" key={`${note.model}-${note.task}`}>
@@ -160,7 +166,9 @@ export function BenchmarkPage(): JSX.Element {
       </section>
 
       <section className="bench-section">
-        <SectionHeader icon={<Table2 size={18} />} title="All Models" copy="Full model roster with run metrics and resource use." />
+        <SectionHeader icon={<Table2 size={18} />} title="All Models" copy={IS_OPENROUTER
+          ? "The grader converts each plan score to a velocity value and uses the score and starting cash to estimate profit. The table averages velocity and sums estimated profit across graded tasks."
+          : "Full model roster with metrics and resource use from the report."} />
         <ModelTable models={BENCHMARK_MODELS} />
       </section>
     </main>
@@ -242,7 +250,7 @@ function VelocityChart({ models }: { models: BenchmarkModel[] }): JSX.Element {
   );
 
   return (
-    <svg className="bench-svg-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Peak velocity line chart">
+    <svg className="bench-svg-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Illustrative velocity curves by model">
       <rect x="0" y="0" width={width} height={height} rx="8" className="bench-chart-bg" />
       {[0, 1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6, 1].map((unit) => {
         const lineY = pad.top + unit * (plotBottom - pad.top);
@@ -257,7 +265,7 @@ function VelocityChart({ models }: { models: BenchmarkModel[] }): JSX.Element {
       {[0, 5, 10, 15, 20, 25, 30].map((minute) => (
         <line key={minute} x1={x(minute)} x2={x(minute)} y1={pad.top} y2={plotBottom} className="bench-grid-line" />
       ))}
-      <text x={(pad.left + plotRight) / 2} y={pad.top - 16} className="line-chart-caption" textAnchor="middle">Average</text>
+      <text x={(pad.left + plotRight) / 2} y={pad.top - 16} className="line-chart-caption" textAnchor="middle">Velocity</text>
       {lineData.map(({ model, series }) => {
         const points = series.map((value, index) => `${x(minutes[index]).toFixed(1)},${y(value).toFixed(1)}`).join(" ");
         return (
@@ -290,10 +298,10 @@ function VelocityChart({ models }: { models: BenchmarkModel[] }): JSX.Element {
       ))}
       {[0, 5, 10, 15, 20, 25, 30].map((minute) => (
         <text key={minute} x={x(minute)} y={plotBottom + 18} className="bench-axis-label" textAnchor="middle">
-          {minute === 0 ? "0 min" : `${minute} min`}
+          {minute}
         </text>
       ))}
-      <text x={(pad.left + plotRight) / 2} y={plotBottom + 40} className="bench-axis-label" textAnchor="middle">Elapsed Time</text>
+      <text x={(pad.left + plotRight) / 2} y={plotBottom + 40} className="bench-axis-label" textAnchor="middle">Illustrative step</text>
       <g className="line-legend" transform={`translate(${pad.left}, ${height - 36})`}>
         {models.map((model, index) => (
           <g key={model.id} transform={`translate(${(index % 6) * 164}, ${Math.floor(index / 6) * 22})`}>
@@ -497,11 +505,11 @@ function ModelTable({ models }: { models: BenchmarkModel[] }): JSX.Element {
             <th>Model</th>
             <th>Provider</th>
             <th>Overall</th>
-            <th>Peak</th>
+            <th>{IS_OPENROUTER ? "Score-derived velocity" : "Peak velocity"}</th>
             <th>Final</th>
             <th>Success</th>
             <th>Invalid</th>
-            <th>Profit</th>
+            <th>{IS_OPENROUTER ? "Estimated profit" : "Profit"}</th>
             <th>Cost</th>
             <th>Tokens</th>
           </tr>

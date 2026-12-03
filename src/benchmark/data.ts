@@ -50,6 +50,7 @@ interface GeneratedSummary {
 
 const generatedSummary = summary as GeneratedSummary;
 
+export const BENCHMARK_SOURCE = generatedSummary.source;
 export const TASKS: TaskDefinition[] = generatedSummary.tasks;
 export const BENCHMARK_MODELS: BenchmarkModel[] = generatedSummary.models;
 export const TRAJECTORY_NOTES: TrajectoryNote[] = trajectoryNotes as TrajectoryNote[];
