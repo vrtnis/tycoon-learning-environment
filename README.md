@@ -12,6 +12,10 @@ TycoonLE uses a fixed-shape interface. Agents choose among valid route, finance,
 
 The replay UI makes policies inspectable through route choices, cargo flow, financing behavior, reward, score, and profit over time.
 
+## How evaluation works
+
+The [OpenRouter plan grader](benchmark/lib/scoring.mjs) scores a written plan using keyword matches and JSON structure. It estimates profit from that score and the task’s starting cash without executing the plan. In a HUD evaluation, the agent takes actions in the simulator, and the final state records how much cargo it delivered, how much debt it carries, and its operating profit. The [road-versus-rail sample runs](hud_harness/README.md#sample-hud-runs) show what happened when agents borrowed to build a railway or chose a road route they could afford immediately.
+
 ## Recent updates
 
 - **OpenTTD validation:** Added a companion backend reference for testing policies against actual OpenTTD/FIRS behavior.
