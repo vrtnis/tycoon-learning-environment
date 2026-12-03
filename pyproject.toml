@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tycoonle"
-version = "0.1.0"
+version = "0.1.1"
 description = "TycoonLE reinforcement learning environment implemented with JAX and Jumanji-style APIs."
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
