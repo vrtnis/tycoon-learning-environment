@@ -4,13 +4,13 @@
 
 ![TycoonLE replay interface](assets/tycoonLE.png)
 
-Tycoon Learning Environment (TycoonLE) is a reinforcement learning environment for economically grounded, long-horizon planning. Agents operate in a simulated logistics economy where they allocate capital, build transport routes, move cargo, manage debt, and optimize delayed returns.
+Tycoon Learning Environment (TycoonLE) is a reinforcement learning environment for learning from economically grounded, long-horizon experience. Agents operate in a simulated logistics economy where they allocate capital, build transport routes, move cargo, manage debt, and optimize delayed returns.
 
 It is designed to study action legality, candidate-frontier decision interfaces, financing timing, delayed rewards, procedural variation, and replayable audit traces.
 
 TycoonLE uses a fixed-shape interface. Agents choose among valid route, finance, and wait candidates, making rollouts compatible with JAX transformations such as `jit`, `vmap`, and `scan`.
 
-The replay UI makes policies inspectable through route choices, cargo flow, financing behavior, reward, score, and profit over time.
+The replay UI makes policies inspectable through route choices, cargo flow, financing behavior, reward, score, and profit over time. Replayable trajectories provide rich feedback for learning from the economic consequences of decisions.
 
 ## How evaluation works
 
